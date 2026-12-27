@@ -1,0 +1,22 @@
+# Reference repos (never commit into hackathon submission)
+reference/
+
+# Hackathon dataset & brief materials (PDF rule: "Don't upload the data.")
+data/
+dataset/
+ps/
+*.zip
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+
+# Python & Node artifacts
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.env
+.env.*
