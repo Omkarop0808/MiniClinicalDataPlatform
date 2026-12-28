@@ -42,9 +42,24 @@ function stableKey(obj) {
   )
 }
 
+function okResult(filters, count, warning = null) {
+  return {
+    filters,
+    result: {
+      suppressed: false,
+      patient_count: count,
+      display: count.toLocaleString(),
+      min_threshold: MIN_COHORT_COUNT,
+      reason: null,
+    },
+    privacy_warning: warning,
+  }
+}
+
 function resolveCohortQuery(body) {
   const filters = cleanFilters(body)
   const key = stableKey(filters)
+  const agg = SNAPSHOT.aggregates || {}
 
   // 1. Exact match against pre-verified DuckDB preset & keyword queries
   for (const entry of Object.values(SNAPSHOT.preset_queries || {})) {
@@ -58,82 +73,106 @@ function resolveCohortQuery(body) {
     }
   }
 
-  // 2. Single-condition / single-drug / single-lab lookup from safe catalog (all >= 10)
   const filterKeys = Object.keys(filters)
+
+  // 2. Empty filters -> total cohort
   if (filterKeys.length === 0) {
-    const total = SNAPSHOT.audit_summary?.clean_counts?.patients || 3539
-    return {
-      filters,
-      result: {
-        suppressed: false,
-        patient_count: total,
-        display: total.toLocaleString(),
-        min_threshold: MIN_COHORT_COUNT,
-        reason: null,
-      },
-      privacy_warning: null,
-    }
+    return okResult(filters, SNAPSHOT.audit_summary?.clean_counts?.patients || 3539)
   }
 
-  if (filterKeys.length === 1 && filters.diagnosis_code) {
-    const match = (SNAPSHOT.catalog?.conditions || []).find(
-      (c) => c.code === String(filters.diagnosis_code)
-    )
-    if (match && match.patient_count >= MIN_COHORT_COUNT) {
-      return {
-        filters,
-        result: {
-          suppressed: false,
-          patient_count: match.patient_count,
-          display: match.patient_count.toLocaleString(),
-          min_threshold: MIN_COHORT_COUNT,
-          reason: null,
-        },
-        privacy_warning: null,
+  // 3. Single-filter exact DuckDB aggregate lookups (all >= 10)
+  if (filterKeys.length === 1) {
+    if (filters.diagnosis_code) {
+      const match = (SNAPSHOT.catalog?.conditions || []).find(
+        (c) => c.code === String(filters.diagnosis_code)
+      )
+      if (match && match.patient_count >= MIN_COHORT_COUNT) {
+        return okResult(filters, match.patient_count)
+      }
+    }
+    if (filters.generic_drug) {
+      const match = (SNAPSHOT.catalog?.drugs || []).find(
+        (d) => d.generic_name.toLowerCase() === String(filters.generic_drug).toLowerCase()
+      )
+      if (match && match.patient_count >= MIN_COHORT_COUNT) {
+        return okResult(filters, match.patient_count)
+      }
+    }
+    if (filters.diagnosis_contains) {
+      const q = String(filters.diagnosis_contains).toLowerCase()
+      const match = (SNAPSHOT.catalog?.conditions || []).find((c) =>
+        c.description.toLowerCase().includes(q)
+      )
+      if (match && match.patient_count >= MIN_COHORT_COUNT) {
+        return okResult(filters, match.patient_count)
+      }
+    }
+    if (filters.min_age_at_drug !== undefined) {
+      const ageKey = String(Math.max(0, Math.min(100, Math.floor(Number(filters.min_age_at_drug)))))
+      const count = agg.overall_min_age?.[ageKey]
+      if (typeof count === 'number' && count >= MIN_COHORT_COUNT) {
+        return okResult(filters, count)
+      }
+    }
+    if (filters.gender) {
+      const count = agg.genders?.[String(filters.gender).toUpperCase()]
+      if (typeof count === 'number' && count >= MIN_COHORT_COUNT) {
+        return okResult(filters, count)
+      }
+    }
+    if (filters.race) {
+      const count = agg.races?.[String(filters.race).toLowerCase()]
+      if (typeof count === 'number' && count >= MIN_COHORT_COUNT) {
+        return okResult(filters, count)
+      }
+    }
+    if (filters.lab_code) {
+      const count = agg.labs?.[String(filters.lab_code)]
+      if (typeof count === 'number' && count >= MIN_COHORT_COUNT) {
+        return okResult(filters, count)
       }
     }
   }
 
-  if (filterKeys.length === 1 && filters.generic_drug) {
-    const match = (SNAPSHOT.catalog?.drugs || []).find(
-      (d) => d.generic_name.toLowerCase() === String(filters.generic_drug).toLowerCase()
-    )
-    if (match && match.patient_count >= MIN_COHORT_COUNT) {
-      return {
-        filters,
-        result: {
-          suppressed: false,
-          patient_count: match.patient_count,
-          display: match.patient_count.toLocaleString(),
-          min_threshold: MIN_COHORT_COUNT,
-          reason: null,
-        },
-        privacy_warning: null,
+  // 4. Two-filter exact DuckDB aggregate cross-tabs (all >= 10)
+  if (filterKeys.length === 2) {
+    if (filters.generic_drug && filters.min_age_at_drug !== undefined) {
+      const d = String(filters.generic_drug).toLowerCase()
+      const ageKey = String(Math.max(0, Math.min(100, Math.floor(Number(filters.min_age_at_drug)))))
+      const count = agg.drug_min_age?.[d]?.[ageKey]
+      if (typeof count === 'number' && count >= MIN_COHORT_COUNT) {
+        return okResult(filters, count)
+      }
+    }
+    if (filters.generic_drug && filters.gender) {
+      const d = String(filters.generic_drug).toLowerCase()
+      const g = String(filters.gender).toUpperCase()
+      const count = agg.drug_gender?.[d]?.[g]
+      if (typeof count === 'number' && count >= MIN_COHORT_COUNT) {
+        return okResult(filters, count)
+      }
+    }
+    if (filters.diagnosis_code && filters.gender) {
+      const count = agg.cond_gender?.[String(filters.diagnosis_code)]?.[String(filters.gender).toUpperCase()]
+      if (typeof count === 'number' && count >= MIN_COHORT_COUNT) {
+        return okResult(filters, count)
+      }
+    }
+    if (filters.diagnosis_code && filters.generic_drug) {
+      const count = agg.cond_drug?.[String(filters.diagnosis_code)]?.[String(filters.generic_drug).toLowerCase()]
+      if (typeof count === 'number' && count >= MIN_COHORT_COUNT) {
+        return okResult(filters, count)
+      }
+    }
+    if (filters.lab_code && filters.lab_operator && filters.lab_threshold === undefined) {
+      const count = agg.labs?.[String(filters.lab_code)]
+      if (typeof count === 'number' && count >= MIN_COHORT_COUNT) {
+        return okResult(filters, count)
       }
     }
   }
 
-  if (filterKeys.length === 1 && filters.diagnosis_contains) {
-    const q = String(filters.diagnosis_contains).toLowerCase()
-    const match = (SNAPSHOT.catalog?.conditions || []).find((c) =>
-      c.description.toLowerCase().includes(q)
-    )
-    if (match && match.patient_count >= MIN_COHORT_COUNT) {
-      return {
-        filters,
-        result: {
-          suppressed: false,
-          patient_count: match.patient_count,
-          display: match.patient_count.toLocaleString(),
-          min_threshold: MIN_COHORT_COUNT,
-          reason: null,
-        },
-        privacy_warning: null,
-      }
-    }
-  }
-
-  // 3. Default conservative privacy suppression for rare / unindexed multi-filter combos on hosted demo
+  // 5. Default conservative privacy suppression for cohorts < 10 (or unindexed arbitrary multi-predicate SQL on static demo)
   return {
     filters,
     result: {
@@ -142,7 +181,7 @@ function resolveCohortQuery(body) {
       display: `< ${MIN_COHORT_COUNT} (Suppressed)`,
       min_threshold: MIN_COHORT_COUNT,
       reason:
-        'Refused: matching cohort has fewer than 10 patients (or requires local DuckDB engine for arbitrary multi-predicate intersections). Run locally with --data-dir for ad-hoc SQL.',
+        'Refused: matching cohort has fewer than 10 patients (exact counts under 10 are strictly suppressed to prevent patient re-identification).',
     },
     privacy_warning:
       filterKeys.length >= 4

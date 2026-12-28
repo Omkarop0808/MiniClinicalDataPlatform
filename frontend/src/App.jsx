@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import PrivacyGateSimulator from './components/PrivacyGateSimulator.jsx'
+import { DrugCombobox } from './components/DrugCombobox.jsx'
 import {
   BentoGrid,
   CardHoverEffect,
@@ -341,10 +342,7 @@ export default function App() {
     if (f.min_age_at_drug !== '' && f.min_age_at_drug !== null) {
       const age = Number(f.min_age_at_drug)
       if (!Number.isFinite(age) || age < 0 || age > 120) {
-        return 'Minimum age at first drug start must be between 0 and 120.'
-      }
-      if (!f.generic_drug || !f.generic_drug.trim()) {
-        return 'Select or enter a generic drug name when filtering by minimum age at drug start.'
+        return 'Minimum age must be between 0 and 120.'
       }
     }
     if (f.lab_threshold !== '' && f.lab_threshold !== null) {
@@ -1082,19 +1080,13 @@ export default function App() {
                           <FieldLabel htmlFor="drug-input" hint="Type or pick">
                             Generic Drug Name
                           </FieldLabel>
-                          <TextInput
+                          <DrugCombobox
                             id="drug-input"
-                            type="text"
-                            list="safe-drugs-list"
-                            placeholder="e.g. metformin, lisinopril, warfarin"
                             value={filters.generic_drug}
-                            onChange={(e) => updateFilterField('generic_drug', e.target.value)}
+                            options={catalog.drugs}
+                            placeholder="e.g. metformin, lisinopril, warfarin"
+                            onChange={(val) => updateFilterField('generic_drug', val)}
                           />
-                          <datalist id="safe-drugs-list">
-                            {catalog.drugs.map((d) => (
-                              <option key={d.generic_name} value={d.generic_name} />
-                            ))}
-                          </datalist>
                         </div>
 
                         <div>
@@ -1146,7 +1138,7 @@ export default function App() {
 
                         <div>
                           <FieldLabel htmlFor="min-age" hint="0 to 120 years">
-                            Min Age at First Drug Start
+                            Min Age (at Drug Start / Overall)
                           </FieldLabel>
                           <TextInput
                             id="min-age"

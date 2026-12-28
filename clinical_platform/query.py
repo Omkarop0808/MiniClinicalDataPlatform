@@ -347,6 +347,11 @@ def query_cohort(con: duckdb.DuckDBPyConnection, req: CohortQueryRequest) -> dic
                 f"md.first_drug_date >= (p.birth_date + INTERVAL '{int(req.min_age_at_drug)} years')::DATE"
             )
             active_filters["min_age_at_drug"] = int(req.min_age_at_drug)
+    elif req.min_age_at_drug is not None:
+        wheres.append(
+            f"COALESCE(p.death_date, CURRENT_DATE) >= (p.birth_date + INTERVAL '{int(req.min_age_at_drug)} years')::DATE"
+        )
+        active_filters["min_age_at_drug"] = int(req.min_age_at_drug)
 
     # Lab value filter (optionally strictly after first drug start date)
     if req.lab_code and req.lab_code.strip():
