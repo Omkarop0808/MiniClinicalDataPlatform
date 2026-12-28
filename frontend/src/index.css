@@ -1,0 +1,254 @@
+/* Hallmark · v2.0.0 · redesign: full · scope: app · genre: modern-minimal · theme: alabaster-petrol (custom clinical OKLCH) · signature: Dieter Rams optical prism + Magic UI border/pipeline beams + Aceternity tracing funnel + GLSL k=10 lattice */
+/* Critique: Synced DESIGN.md v3 to OKLCH alabaster-petrol tokens; added Magic UI BorderBeam/DotPattern/NumberTicker/AnimatedPipelineBeam, Aceternity BentoGrid/TracingBeam/CardHoverEffect, and React Bits DecryptedText + zero-rerender SpotlightCard while removing Tab 4 card-in-card nesting and keeping zero hex literals, zero transition-all, and full reduced-motion safety. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Typography tokens: editorial clinical serif + precision lab sans & mono */
+    --font-display: 'Newsreader', Georgia, serif;
+    --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Custom-mixed OKLCH warm alabaster & deep petrol clinical palette */
+    --c-canvas: oklch(0.982 0.004 95);
+    --c-card: oklch(1 0 0);
+    --c-subtle: oklch(0.966 0.005 95);
+    --c-hover: oklch(0.948 0.006 95);
+    --c-line: oklch(0.896 0.007 95);
+    --c-line-strong: oklch(0.815 0.010 95);
+
+    /* Warm archival ink ramp (all >= 4.5:1 on card/canvas) */
+    --c-ink: oklch(0.215 0.016 235);
+    --c-ink-2: oklch(0.365 0.018 235);
+    --c-ink-mute: oklch(0.475 0.016 235);
+
+    /* Primary surgical petrol accent */
+    --c-accent: oklch(0.455 0.088 194);
+    --c-accent-hover: oklch(0.395 0.085 194);
+    --c-accent-active: oklch(0.340 0.078 194);
+    --c-accent-soft: oklch(0.955 0.022 194);
+    --c-accent-line: oklch(0.825 0.050 194);
+    --c-accent-ink: oklch(0.345 0.076 194);
+    --c-on-accent: oklch(0.99 0.002 95);
+    --c-beam-trail: oklch(0.455 0.088 194 / 0.14);
+    --c-grid-dot: oklch(0.215 0.016 235 / 0.075);
+
+    /* Semantic verified / warning / privacy-block / clinical-info tokens */
+    --c-ok: oklch(0.495 0.112 158);
+    --c-ok-soft: oklch(0.958 0.026 158);
+    --c-ok-line: oklch(0.840 0.056 158);
+    --c-ok-ink: oklch(0.355 0.088 158);
+
+    --c-warn: oklch(0.555 0.125 70);
+    --c-warn-soft: oklch(0.965 0.030 78);
+    --c-warn-line: oklch(0.855 0.068 76);
+    --c-warn-ink: oklch(0.405 0.095 66);
+
+    --c-danger: oklch(0.495 0.165 18);
+    --c-danger-soft: oklch(0.962 0.024 18);
+    --c-danger-line: oklch(0.845 0.068 18);
+    --c-danger-ink: oklch(0.395 0.135 18);
+
+    --c-info: oklch(0.475 0.105 248);
+    --c-info-soft: oklch(0.958 0.020 248);
+    --c-info-line: oklch(0.845 0.048 248);
+    --c-info-ink: oklch(0.365 0.088 248);
+
+    /* Browser surfaces & overlays */
+    --c-selection-bg: oklch(0.455 0.088 194 / 0.16);
+    --c-selection-ink: oklch(0.305 0.075 194);
+    --c-scroll-thumb: oklch(0.82 0.008 95);
+    --c-scroll-thumb-hover: oklch(0.68 0.012 95);
+    --c-scrim: oklch(0.215 0.016 235 / 0.32);
+    --c-hero-scrim-start: oklch(0.968 0.005 95 / 0.96);
+    --c-hero-scrim-mid: oklch(0.968 0.005 95 / 0.88);
+    --c-hero-scrim-end: oklch(0.968 0.005 95 / 0.12);
+
+    /* Calibrated shadows (offset + soft blur, never zero-offset glow) */
+    --shadow-control: 0 1px 2px oklch(0.215 0.016 235 / 0.08);
+    --shadow-elevated: 0 6px 18px oklch(0.215 0.016 235 / 0.10);
+    --shadow-dialog: 0 22px 48px oklch(0.215 0.016 235 / 0.22);
+  }
+
+  html {
+    background-color: var(--c-canvas);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    caret-color: var(--c-accent);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  body {
+    background-color: var(--c-canvas);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Instant, high-contrast keyboard focus ring across every interactive control */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+    transition: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background-color: var(--c-selection-bg);
+    color: var(--c-selection-ink);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--c-scroll-thumb);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--c-scroll-thumb-hover);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-prism-scrim {
+  background: linear-gradient(
+    90deg,
+    var(--c-hero-scrim-start) 0%,
+    var(--c-hero-scrim-mid) 54%,
+    var(--c-hero-scrim-end) 100%
+  );
+}
+
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes magicBorderBeamSpin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.magic-border-beam {
+  padding: 1.5px;
+  -webkit-mask:
+    linear-gradient(var(--c-card) 0 0) content-box,
+    linear-gradient(var(--c-card) 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: magicBorderBeamSpin 6.5s linear infinite;
+}
+
+.magic-border-beam-accent {
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg 275deg,
+    var(--c-beam-trail) 295deg,
+    var(--c-accent) 332deg,
+    var(--c-ok) 352deg,
+    transparent 360deg
+  );
+}
+
+.magic-border-beam-ok {
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg 280deg,
+    var(--c-ok-line) 310deg,
+    var(--c-ok) 345deg,
+    transparent 360deg
+  );
+}
+
+.magic-border-beam-danger {
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg 280deg,
+    var(--c-danger-line) 310deg,
+    var(--c-danger) 345deg,
+    transparent 360deg
+  );
+}
+
+.spotlight-surface {
+  background: radial-gradient(
+    230px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--c-accent-soft),
+    transparent 74%
+  );
+}
+
+@keyframes clinicalBeamFlow {
+  from {
+    stroke-dashoffset: 256;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.clinical-beam-dash {
+  animation: clinicalBeamFlow 3.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clinical-beam-dash,
+  .magic-border-beam {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
