@@ -1,0 +1,2493 @@
+{
+  "research_question": {
+    "query_id": "QRY_d99f55ef",
+    "question": "How many patients aged 18 or over when they started metformin, with type 2 diabetes, had at least one HbA1c above 5.7% after their first metformin date?",
+    "criteria": {
+      "diagnosis": "Type 2 Diabetes (SNOMED 44054006)",
+      "drug": "metformin (earliest START calendar date)",
+      "age_rule": "Age >= 18 on first metformin START date",
+      "lab_rule": "HbA1c (LOINC 4548-4, %) > 5.7 on a strictly later calendar day"
+    },
+    "answer": {
+      "suppressed": false,
+      "patient_count": 66,
+      "display": "66",
+      "min_threshold": 10,
+      "reason": null
+    },
+    "cohort_funnel": [
+      {
+        "step": "Total de-identified patients",
+        "suppressed": false,
+        "patient_count": 3539,
+        "display": "3,539",
+        "min_threshold": 10,
+        "reason": null
+      },
+      {
+        "step": "Diagnosed with Type 2 Diabetes (SNOMED 44054006)",
+        "suppressed": false,
+        "patient_count": 382,
+        "display": "382",
+        "min_threshold": 10,
+        "reason": null
+      },
+      {
+        "step": "Also prescribed Metformin",
+        "suppressed": false,
+        "patient_count": 215,
+        "display": "215",
+        "min_threshold": 10,
+        "reason": null
+      },
+      {
+        "step": "Aged 18+ on first Metformin START date",
+        "suppressed": false,
+        "patient_count": 215,
+        "display": "215",
+        "min_threshold": 10,
+        "reason": null
+      },
+      {
+        "step": "At least one HbA1c > 5.7% on a later day",
+        "suppressed": false,
+        "patient_count": 66,
+        "display": "66",
+        "min_threshold": 10,
+        "reason": null
+      }
+    ]
+  },
+  "audit_summary": {
+    "built_at": "2026-12-27T17:03:41.973616+00:00",
+    "timings_seconds": {
+      "ingestion": 16.11,
+      "normalization": 12.98,
+      "privacy": 14.36,
+      "total": 43.71
+    },
+    "ingestion": {
+      "data_dir": "C:\\dev\\dumrooai\\dataset",
+      "raw_counts": {
+        "patients": 3539,
+        "conditions": 35874,
+        "medications": 371210,
+        "observations": 1480409
+      },
+      "staged_counts": {
+        "patients": 3539,
+        "conditions": 35874,
+        "medications": 371140,
+        "observations": 1480409
+      },
+      "rejected_counts": {
+        "patients": 0,
+        "conditions": 0,
+        "medications": 70,
+        "observations": 0
+      },
+      "total_raw_rows": 1891032,
+      "total_staged_rows": 1890962,
+      "total_rejected_rows": 70
+    },
+    "normalization": {
+      "norm_counts": {
+        "patients": 3539,
+        "conditions": 35874,
+        "medications": 371140,
+        "observations": 1479160
+      },
+      "total_norm_rows": 1889713,
+      "rules": [
+        {
+          "rule_name": "UNIFY_DATE_FORMAT",
+          "table_name": "medications",
+          "rows_affected": 371140,
+          "explanation": "Extracted calendar date YYYY-MM-DD from full UTC timestamps without timezone conversion."
+        },
+        {
+          "rule_name": "UNIFY_DATE_FORMAT",
+          "table_name": "observations",
+          "rows_affected": 1480409,
+          "explanation": "Extracted calendar date YYYY-MM-DD from full UTC timestamps without timezone conversion."
+        },
+        {
+          "rule_name": "REMOVE_DUPLICATES",
+          "table_name": "patients",
+          "rows_affected": 0,
+          "explanation": "Removed duplicate patient Ids (kept earliest row; logged in rejected_rows)."
+        },
+        {
+          "rule_name": "REMOVE_DUPLICATES",
+          "table_name": "conditions",
+          "rows_affected": 0,
+          "explanation": "Removed exact duplicate condition rows (logged in rejected_rows)."
+        },
+        {
+          "rule_name": "CHECK_REFERENTIAL_INTEGRITY",
+          "table_name": "conditions",
+          "rows_affected": 0,
+          "explanation": "Rejected 0 orphan-patient rows and 0 pre-birth condition rows."
+        },
+        {
+          "rule_name": "REMOVE_DUPLICATES",
+          "table_name": "medications",
+          "rows_affected": 0,
+          "explanation": "Removed exact duplicate medication rows (logged in rejected_rows)."
+        },
+        {
+          "rule_name": "CHECK_REFERENTIAL_INTEGRITY",
+          "table_name": "medications",
+          "rows_affected": 0,
+          "explanation": "Rejected 0 orphan-patient rows and 0 pre-birth medication rows."
+        },
+        {
+          "rule_name": "NORMALIZE_GENERIC_DRUGS",
+          "table_name": "medications",
+          "rows_affected": 371140,
+          "explanation": "Mapped 164 RxNorm prescription strings into 141 normalized generic drug names."
+        },
+        {
+          "rule_name": "REMOVE_DUPLICATES",
+          "table_name": "observations",
+          "rows_affected": 1249,
+          "explanation": "Removed exact duplicate observation rows (logged in rejected_rows)."
+        },
+        {
+          "rule_name": "CHECK_REFERENTIAL_INTEGRITY",
+          "table_name": "observations",
+          "rows_affected": 0,
+          "explanation": "Rejected 0 orphan-patient rows and 0 pre-birth observation rows."
+        },
+        {
+          "rule_name": "STANDARDIZE_LAB_UNITS",
+          "table_name": "observations",
+          "rows_affected": 31844,
+          "explanation": "Converted/standardized 31844 multi-unit lab rows (e.g. Globulin g/dL->g/L, ALT/AST/AlkPhos [iU]/L->U/L, eGFR) and rejected 0 incompatible-unit rows."
+        },
+        {
+          "rule_name": "PRESERVE_CLINICAL_NULLS",
+          "table_name": "all_tables",
+          "rows_affected": 87657,
+          "explanation": "Preserved clinically valid blanks as SQL NULL (living patients' DEATHDATE, ongoing condition/medication STOP dates, unitless text observations)."
+        }
+      ],
+      "valid_blanks_preserved": {
+        "patients_alive_blank_deathdate": 2000,
+        "conditions_ongoing_blank_stop": 22007,
+        "medications_ongoing_blank_stop": 11819,
+        "observations_blank_units": 51831
+      }
+    },
+    "privacy": {
+      "pii_columns_dropped": [
+        "SSN",
+        "DRIVERS",
+        "PASSPORT",
+        "PREFIX",
+        "FIRST",
+        "LAST",
+        "SUFFIX",
+        "MAIDEN",
+        "BIRTHPLACE",
+        "ADDRESS",
+        "CITY",
+        "COUNTY",
+        "ZIP",
+        "LAT",
+        "LON"
+      ],
+      "pseudonymized_ids": {
+        "patients": 3539,
+        "encounters": 224643,
+        "payers": 10
+      },
+      "hashing_algorithm": "HMAC-SHA256 (patients/date-shifts) + double-keyed SHA-256 (encounters/payers)",
+      "date_shifting": {
+        "enabled": true,
+        "max_days": 180,
+        "unshifted_research_count": 66,
+        "shifted_research_count": 66,
+        "invariance_verified": true
+      },
+      "phi_leak_scan": {
+        "passed": true,
+        "total_leaks": 0,
+        "findings": {},
+        "tables_scanned": [
+          "clean_patients",
+          "clean_conditions",
+          "clean_medications",
+          "clean_observations",
+          "rejected_rows",
+          "normalization_report"
+        ]
+      }
+    },
+    "clean_counts": {
+      "patients": 3539,
+      "conditions": 35874,
+      "medications": 371140,
+      "observations": 1479160
+    },
+    "total_clean_rows": 1889713,
+    "rejection_breakdown": [
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "reason_code": "EXACT_DUPLICATE",
+        "count": 1249
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "reason_code": "IMPOSSIBLE_DATE",
+        "count": 70
+      }
+    ],
+    "total_rejections_all_stages": 1319,
+    "sample_rejections": [
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 2114,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 2115,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 2116,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 17972,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 17973,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 17974,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 18641,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 18642,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 18643,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 46600,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 57632,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 57658,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 88446,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 95997,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "ingestion",
+        "source_table": "medications",
+        "source_row_num": 95998,
+        "reason_code": "IMPOSSIBLE_DATE",
+        "reason_detail": "Medication STOP precedes START"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2343,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2344,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2346,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2347,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2348,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2349,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2350,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2393,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2394,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2396,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2397,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2398,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2399,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 2400,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      },
+      {
+        "stage": "normalization",
+        "source_table": "observations",
+        "source_row_num": 8687,
+        "reason_code": "EXACT_DUPLICATE",
+        "reason_detail": "Exact duplicate observation row removed"
+      }
+    ],
+    "recent_queries": [
+      {
+        "query_id": "QRY_d99f55ef",
+        "queried_at": "2026-12-28T08:13:14.126349+00:00",
+        "query_type": "benchmark_research_question",
+        "filters": {
+          "diagnosis_code": "44054006",
+          "generic_drug": "metformin",
+          "lab_after_drug": true,
+          "lab_code": "4548-4",
+          "lab_operator": ">",
+          "lab_threshold": 5.7,
+          "min_age_at_drug": 18
+        },
+        "suppressed": false,
+        "disclosed_count": 66,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      },
+      {
+        "query_id": "QRY_703d9e74",
+        "queried_at": "2026-12-28T08:13:14.012602+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "generic_drug": "warfarin"
+        },
+        "suppressed": false,
+        "disclosed_count": 454,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_e578393a",
+        "queried_at": "2026-12-28T08:13:13.976482+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "generic_drug": "lisinopril"
+        },
+        "suppressed": false,
+        "disclosed_count": 830,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_dfbb102c",
+        "queried_at": "2026-12-28T08:13:13.941996+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "generic_drug": "metformin"
+        },
+        "suppressed": false,
+        "disclosed_count": 215,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_36664cea",
+        "queried_at": "2026-12-28T08:13:13.908485+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_contains": "hypertension"
+        },
+        "suppressed": false,
+        "disclosed_count": 1126,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_39c2043d",
+        "queried_at": "2026-12-28T08:13:13.869939+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_contains": "stroke"
+        },
+        "suppressed": false,
+        "disclosed_count": 761,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_0ffbd9c7",
+        "queried_at": "2026-12-28T08:13:13.838830+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_contains": "anemia"
+        },
+        "suppressed": false,
+        "disclosed_count": 1493,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_45bf4f37",
+        "queried_at": "2026-12-28T08:13:13.810556+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_contains": "diabetes"
+        },
+        "suppressed": false,
+        "disclosed_count": 1667,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_2772b628",
+        "queried_at": "2026-12-28T08:13:13.781915+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_contains": "asthma"
+        },
+        "suppressed": false,
+        "disclosed_count": 19,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_24f79265",
+        "queried_at": "2026-12-28T08:13:13.754878+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "427089005"
+        },
+        "suppressed": true,
+        "disclosed_count": null,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_38fdaf52",
+        "queried_at": "2026-12-28T08:13:13.725009+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "49436004",
+          "generic_drug": "warfarin"
+        },
+        "suppressed": false,
+        "disclosed_count": 454,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_b5350e10",
+        "queried_at": "2026-12-28T08:13:13.684564+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "15777000",
+          "lab_code": "4548-4",
+          "lab_operator": ">=",
+          "lab_threshold": 6.0
+        },
+        "suppressed": false,
+        "disclosed_count": 1332,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      },
+      {
+        "query_id": "QRY_3f69583c",
+        "queried_at": "2026-12-28T08:13:13.634501+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "59621000",
+          "generic_drug": "lisinopril",
+          "lab_code": "8480-6",
+          "lab_operator": ">",
+          "lab_threshold": 140.0
+        },
+        "suppressed": false,
+        "disclosed_count": 232,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      },
+      {
+        "query_id": "QRY_65d4aa35",
+        "queried_at": "2026-12-28T08:13:13.568059+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "44054006",
+          "generic_drug": "metformin",
+          "lab_after_drug": true,
+          "lab_code": "4548-4",
+          "lab_operator": ">",
+          "lab_threshold": 5.7,
+          "min_age_at_drug": 18
+        },
+        "suppressed": false,
+        "disclosed_count": 66,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      },
+      {
+        "query_id": "QRY_f0b3c5d6",
+        "queried_at": "2026-12-28T08:06:57.794157+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "162864005",
+          "generic_drug": "verapamil",
+          "lab_code": "29463-7"
+        },
+        "suppressed": false,
+        "disclosed_count": 299,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_801f43f8",
+        "queried_at": "2026-12-28T08:06:52.319426+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "162864005",
+          "lab_code": "29463-7"
+        },
+        "suppressed": false,
+        "disclosed_count": 1837,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_69dce2c2",
+        "queried_at": "2026-12-28T08:06:46.098736+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "427089005"
+        },
+        "suppressed": true,
+        "disclosed_count": null,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_156f907f",
+        "queried_at": "2026-12-28T08:06:43.510334+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "49436004",
+          "generic_drug": "warfarin"
+        },
+        "suppressed": false,
+        "disclosed_count": 454,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_0709d327",
+        "queried_at": "2026-12-28T08:06:41.484945+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "59621000",
+          "generic_drug": "lisinopril",
+          "lab_code": "8480-6",
+          "lab_operator": ">",
+          "lab_threshold": 140.0
+        },
+        "suppressed": false,
+        "disclosed_count": 232,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      },
+      {
+        "query_id": "QRY_d1fa236f",
+        "queried_at": "2026-12-28T08:06:39.553429+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "44054006",
+          "generic_drug": "metformin",
+          "lab_after_drug": true,
+          "lab_code": "4548-4",
+          "lab_operator": ">",
+          "lab_threshold": 5.7,
+          "min_age_at_drug": 18
+        },
+        "suppressed": false,
+        "disclosed_count": 66,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      },
+      {
+        "query_id": "QRY_61c9db91",
+        "queried_at": "2026-12-28T08:06:26.792679+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_contains": "Okay, now tell me how many patients with [X] taking [Y] had [Z] > [N"
+        },
+        "suppressed": true,
+        "disclosed_count": null,
+        "differencing_warning": null
+      },
+      {
+        "query_id": "QRY_23af3254",
+        "queried_at": "2026-12-28T08:02:07.360445+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_contains": "hypertension",
+          "generic_drug": "lisinopril",
+          "lab_code": "8480-6",
+          "lab_operator": ">",
+          "lab_threshold": 140.0
+        },
+        "suppressed": false,
+        "disclosed_count": 232,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      },
+      {
+        "query_id": "QRY_8e7d8abb",
+        "queried_at": "2026-12-28T08:02:00.204098+00:00",
+        "query_type": "benchmark_research_question",
+        "filters": {
+          "diagnosis_code": "44054006",
+          "generic_drug": "metformin",
+          "lab_after_drug": true,
+          "lab_code": "4548-4",
+          "lab_operator": ">",
+          "lab_threshold": 5.7,
+          "min_age_at_drug": 18
+        },
+        "suppressed": false,
+        "disclosed_count": 66,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      },
+      {
+        "query_id": "QRY_cdb41bee",
+        "queried_at": "2026-12-28T08:01:49.210091+00:00",
+        "query_type": "custom_cohort",
+        "filters": {
+          "diagnosis_code": "59621000",
+          "generic_drug": "lisinopril",
+          "lab_code": "8480-6",
+          "lab_operator": ">",
+          "lab_threshold": 140.0
+        },
+        "suppressed": false,
+        "disclosed_count": 232,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      },
+      {
+        "query_id": "QRY_fc474623",
+        "queried_at": "2026-12-28T08:01:44.899158+00:00",
+        "query_type": "benchmark_research_question",
+        "filters": {
+          "diagnosis_code": "44054006",
+          "generic_drug": "metformin",
+          "lab_after_drug": true,
+          "lab_code": "4548-4",
+          "lab_operator": ">",
+          "lab_threshold": 5.7,
+          "min_age_at_drug": 18
+        },
+        "suppressed": false,
+        "disclosed_count": 66,
+        "differencing_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+      }
+    ]
+  },
+  "catalog": {
+    "conditions": [
+      {
+        "code": "444814009",
+        "description": "Viral sinusitis (disorder)"
+      },
+      {
+        "code": "162864005",
+        "description": "Body mass index 30+ - obesity (finding)"
+      },
+      {
+        "code": "195662009",
+        "description": "Acute viral pharyngitis (disorder)"
+      },
+      {
+        "code": "15777000",
+        "description": "Prediabetes"
+      },
+      {
+        "code": "271737000",
+        "description": "Anemia (disorder)"
+      },
+      {
+        "code": "10509002",
+        "description": "Acute bronchitis (disorder)"
+      },
+      {
+        "code": "59621000",
+        "description": "Hypertension"
+      },
+      {
+        "code": "40055000",
+        "description": "Chronic sinusitis (disorder)"
+      },
+      {
+        "code": "19169002",
+        "description": "Miscarriage in first trimester"
+      },
+      {
+        "code": "55822004",
+        "description": "Hyperlipidemia"
+      },
+      {
+        "code": "230690007",
+        "description": "Stroke"
+      },
+      {
+        "code": "64859006",
+        "description": "Osteoporosis (disorder)"
+      },
+      {
+        "code": "53741008",
+        "description": "Coronary Heart Disease"
+      },
+      {
+        "code": "68496003",
+        "description": "Polyp of colon"
+      },
+      {
+        "code": "26929004",
+        "description": "Alzheimer's disease (disorder)"
+      },
+      {
+        "code": "49436004",
+        "description": "Atrial Fibrillation"
+      },
+      {
+        "code": "723857007",
+        "description": "Silent micro-hemorrhage of brain (disorder)"
+      },
+      {
+        "code": "22325002",
+        "description": "Abnormal gait (finding)"
+      },
+      {
+        "code": "44054006",
+        "description": "Diabetes"
+      },
+      {
+        "code": "302870006",
+        "description": "Hypertriglyceridemia (disorder)"
+      },
+      {
+        "code": "237602007",
+        "description": "Metabolic syndrome X (disorder)"
+      },
+      {
+        "code": "126906006",
+        "description": "Neoplasm of prostate"
+      },
+      {
+        "code": "72892002",
+        "description": "Normal pregnancy"
+      },
+      {
+        "code": "43878008",
+        "description": "Streptococcal sore throat (disorder)"
+      },
+      {
+        "code": "239873007",
+        "description": "Osteoarthritis of knee"
+      },
+      {
+        "code": "92691004",
+        "description": "Carcinoma in situ of prostate (disorder)"
+      },
+      {
+        "code": "44465007",
+        "description": "Sprain of ankle"
+      },
+      {
+        "code": "88805009",
+        "description": "Chronic congestive heart failure (disorder)"
+      },
+      {
+        "code": "65966004",
+        "description": "Fracture of forearm"
+      },
+      {
+        "code": "443165006",
+        "description": "Pathological fracture due to osteoporosis (disorder)"
+      },
+      {
+        "code": "127013003",
+        "description": "Diabetic renal disease (disorder)"
+      },
+      {
+        "code": "386806002",
+        "description": "Impaired cognition (finding)"
+      },
+      {
+        "code": "74400008",
+        "description": "Appendicitis"
+      },
+      {
+        "code": "428251008",
+        "description": "History of appendectomy"
+      },
+      {
+        "code": "713197008",
+        "description": "Recurrent rectal polyp"
+      },
+      {
+        "code": "36971009",
+        "description": "Sinusitis (disorder)"
+      },
+      {
+        "code": "431855005",
+        "description": "Chronic kidney disease stage 1 (disorder)"
+      },
+      {
+        "code": "399211009",
+        "description": "History of myocardial infarction (situation)"
+      },
+      {
+        "code": "22298006",
+        "description": "Myocardial Infarction"
+      },
+      {
+        "code": "75498004",
+        "description": "Acute bacterial sinusitis (disorder)"
+      },
+      {
+        "code": "80394007",
+        "description": "Hyperglycemia (disorder)"
+      },
+      {
+        "code": "55680006",
+        "description": "Drug overdose"
+      },
+      {
+        "code": "429007001",
+        "description": "History of cardiac arrest (situation)"
+      },
+      {
+        "code": "410429000",
+        "description": "Cardiac Arrest"
+      },
+      {
+        "code": "82423001",
+        "description": "Chronic pain"
+      },
+      {
+        "code": "124171000119105",
+        "description": "Chronic intractable migraine without aura"
+      },
+      {
+        "code": "62106007",
+        "description": "Concussion with no loss of consciousness"
+      },
+      {
+        "code": "196416002",
+        "description": "Impacted molars"
+      },
+      {
+        "code": "39848009",
+        "description": "Whiplash injury to neck"
+      },
+      {
+        "code": "263102004",
+        "description": "Fracture subluxation of wrist"
+      },
+      {
+        "code": "233604007",
+        "description": "Pneumonia"
+      },
+      {
+        "code": "249944006",
+        "description": "Monoparesis - arm (disorder)"
+      },
+      {
+        "code": "58150001",
+        "description": "Fracture of clavicle"
+      },
+      {
+        "code": "309557009",
+        "description": "Numbness of face (finding)"
+      },
+      {
+        "code": "70704007",
+        "description": "Sprain of wrist"
+      },
+      {
+        "code": "201834006",
+        "description": "Localized  primary osteoarthritis of the hand"
+      },
+      {
+        "code": "16114001",
+        "description": "Fracture of ankle"
+      },
+      {
+        "code": "65363002",
+        "description": "Otitis media"
+      },
+      {
+        "code": "162573006",
+        "description": "Suspected lung cancer (situation)"
+      },
+      {
+        "code": "254837009",
+        "description": "Malignant neoplasm of breast (disorder)"
+      },
+      {
+        "code": "368581000119106",
+        "description": "Neuropathy due to type 2 diabetes mellitus (disorder)"
+      },
+      {
+        "code": "703151001",
+        "description": "History of single seizure (situation)"
+      },
+      {
+        "code": "128613002",
+        "description": "Seizure disorder"
+      },
+      {
+        "code": "449868002",
+        "description": "Smokes tobacco daily"
+      },
+      {
+        "code": "254637007",
+        "description": "Non-small cell lung cancer (disorder)"
+      },
+      {
+        "code": "424132000",
+        "description": "Non-small cell carcinoma of lung  TNM stage 1 (disorder)"
+      },
+      {
+        "code": "79586000",
+        "description": "Tubal pregnancy"
+      },
+      {
+        "code": "284551006",
+        "description": "Laceration of foot"
+      },
+      {
+        "code": "284549007",
+        "description": "Laceration of hand"
+      },
+      {
+        "code": "239872002",
+        "description": "Osteoarthritis of hip"
+      },
+      {
+        "code": "422034002",
+        "description": "Diabetic retinopathy associated with type II diabetes mellitus (disorder)"
+      },
+      {
+        "code": "87433001",
+        "description": "Pulmonary emphysema (disorder)"
+      },
+      {
+        "code": "283371005",
+        "description": "Laceration of forearm"
+      },
+      {
+        "code": "7200002",
+        "description": "Alcoholism"
+      },
+      {
+        "code": "370247008",
+        "description": "Facial laceration"
+      },
+      {
+        "code": "359817006",
+        "description": "Closed fracture of hip"
+      },
+      {
+        "code": "283385000",
+        "description": "Laceration of thigh"
+      },
+      {
+        "code": "84757009",
+        "description": "Epilepsy"
+      },
+      {
+        "code": "5602001",
+        "description": "Opioid abuse (disorder)"
+      },
+      {
+        "code": "156073000",
+        "description": "Fetus with unknown complication"
+      },
+      {
+        "code": "185086009",
+        "description": "Chronic obstructive bronchitis (disorder)"
+      },
+      {
+        "code": "47693006",
+        "description": "Rupture of appendix"
+      },
+      {
+        "code": "403190006",
+        "description": "First degree burn"
+      },
+      {
+        "code": "33737001",
+        "description": "Fracture of rib"
+      },
+      {
+        "code": "8011004",
+        "description": "Dysarthria (finding)"
+      },
+      {
+        "code": "1551000119108",
+        "description": "Nonproliferative diabetic retinopathy due to type 2 diabetes mellitus (disorder)"
+      },
+      {
+        "code": "403191005",
+        "description": "Second degree burn"
+      },
+      {
+        "code": "314994000",
+        "description": "Metastasis from malignant tumor of prostate (disorder)"
+      },
+      {
+        "code": "363406005",
+        "description": "Malignant tumor of colon"
+      },
+      {
+        "code": "301011002",
+        "description": "Escherichia coli urinary tract infection"
+      },
+      {
+        "code": "197927001",
+        "description": "Recurrent urinary tract infection"
+      },
+      {
+        "code": "90560007",
+        "description": "Gout"
+      },
+      {
+        "code": "109838007",
+        "description": "Overlapping malignant neoplasm of colon"
+      },
+      {
+        "code": "307731004",
+        "description": "Injury of tendon of the rotator cuff of shoulder"
+      },
+      {
+        "code": "83664006",
+        "description": "Idiopathic atrophic hypothyroidism"
+      },
+      {
+        "code": "62564004",
+        "description": "Concussion with loss of consciousness"
+      },
+      {
+        "code": "198992004",
+        "description": "Antepartum eclampsia"
+      },
+      {
+        "code": "35999006",
+        "description": "Blighted ovum"
+      },
+      {
+        "code": "230265002",
+        "description": "Familial Alzheimer's disease of early onset (disorder)"
+      },
+      {
+        "code": "232353008",
+        "description": "Perennial allergic rhinitis with seasonal variation"
+      },
+      {
+        "code": "398254007",
+        "description": "Preeclampsia"
+      },
+      {
+        "code": "262574004",
+        "description": "Bullet wound"
+      },
+      {
+        "code": "38822007",
+        "description": "Cystitis"
+      },
+      {
+        "code": "446096008",
+        "description": "Perennial allergic rhinitis"
+      },
+      {
+        "code": "90781000119102",
+        "description": "Microalbuminuria due to type 2 diabetes mellitus (disorder)"
+      },
+      {
+        "code": "431856006",
+        "description": "Chronic kidney disease stage 2 (disorder)"
+      },
+      {
+        "code": "408512008",
+        "description": "Body mass index 40+ - severely obese (finding)"
+      },
+      {
+        "code": "97331000119101",
+        "description": "Macular edema and retinopathy due to type 2 diabetes mellitus (disorder)"
+      },
+      {
+        "code": "27942005",
+        "description": "Shock (disorder)"
+      },
+      {
+        "code": "444448004",
+        "description": "Injury of medial collateral ligament of knee"
+      },
+      {
+        "code": "95417003",
+        "description": "Primary fibromyalgia syndrome"
+      },
+      {
+        "code": "6072007",
+        "description": "Bleeding from anus"
+      },
+      {
+        "code": "110030002",
+        "description": "Concussion injury of brain"
+      },
+      {
+        "code": "236077008",
+        "description": "Protracted diarrhea"
+      },
+      {
+        "code": "367498001",
+        "description": "Seasonal allergic rhinitis"
+      },
+      {
+        "code": "1501000119109",
+        "description": "Proliferative diabetic retinopathy due to type II diabetes mellitus (disorder)"
+      },
+      {
+        "code": "275272006",
+        "description": "Brain damage - traumatic"
+      },
+      {
+        "code": "93761005",
+        "description": "Primary malignant neoplasm of colon"
+      },
+      {
+        "code": "24079001",
+        "description": "Atopic dermatitis"
+      },
+      {
+        "code": "444470001",
+        "description": "Injury of anterior cruciate ligament"
+      },
+      {
+        "code": "370143000",
+        "description": "Major depression disorder"
+      },
+      {
+        "code": "30832001",
+        "description": "Rupture of patellar tendon"
+      },
+      {
+        "code": "69896004",
+        "description": "Rheumatoid arthritis"
+      },
+      {
+        "code": "67811000119102",
+        "description": "Primary small cell malignant neoplasm of lung  TNM stage 1 (disorder)"
+      },
+      {
+        "code": "254632001",
+        "description": "Small cell carcinoma of lung (disorder)"
+      },
+      {
+        "code": "239720000",
+        "description": "Tear of meniscus of knee"
+      },
+      {
+        "code": "233678006",
+        "description": "Childhood asthma"
+      },
+      {
+        "code": "192127007",
+        "description": "Child attention deficit disorder"
+      },
+      {
+        "code": "241929008",
+        "description": "Acute allergic reaction"
+      },
+      {
+        "code": "94260004",
+        "description": "Secondary malignant neoplasm of colon"
+      },
+      {
+        "code": "65275009",
+        "description": "Acute Cholecystitis"
+      },
+      {
+        "code": "40275004",
+        "description": "Contact dermatitis"
+      },
+      {
+        "code": "235919008",
+        "description": "Cholelithiasis"
+      }
+    ],
+    "drugs": [
+      {
+        "generic_name": "acetaminophen"
+      },
+      {
+        "generic_name": "simvastatin"
+      },
+      {
+        "generic_name": "naproxen"
+      },
+      {
+        "generic_name": "amlodipine"
+      },
+      {
+        "generic_name": "lisinopril"
+      },
+      {
+        "generic_name": "amoxicillin / clavulanate"
+      },
+      {
+        "generic_name": "clopidogrel"
+      },
+      {
+        "generic_name": "ibuprofen"
+      },
+      {
+        "generic_name": "nitroglycerin"
+      },
+      {
+        "generic_name": "hydrochlorothiazide"
+      },
+      {
+        "generic_name": "digoxin"
+      },
+      {
+        "generic_name": "warfarin"
+      },
+      {
+        "generic_name": "verapamil"
+      },
+      {
+        "generic_name": "alteplase"
+      },
+      {
+        "generic_name": "acetaminophen / dextromethorphan / doxylamine"
+      },
+      {
+        "generic_name": "acetaminophen / oxycodone"
+      },
+      {
+        "generic_name": "calcium carbonate / cholecalciferol / vitamin k"
+      },
+      {
+        "generic_name": "alendronic acid"
+      },
+      {
+        "generic_name": "docetaxel"
+      },
+      {
+        "generic_name": "leuprolide"
+      },
+      {
+        "generic_name": "furosemide"
+      },
+      {
+        "generic_name": "penicillin v"
+      },
+      {
+        "generic_name": "acetaminophen / hydrocodone"
+      },
+      {
+        "generic_name": "meperidine"
+      },
+      {
+        "generic_name": "galantamine"
+      },
+      {
+        "generic_name": "insulin human isophane / regular insulin"
+      },
+      {
+        "generic_name": "vitamin b 12"
+      },
+      {
+        "generic_name": "metformin"
+      },
+      {
+        "generic_name": "ferrous"
+      },
+      {
+        "generic_name": "fluticasone / salmeterol"
+      },
+      {
+        "generic_name": "carvedilol"
+      },
+      {
+        "generic_name": "leucovorin"
+      },
+      {
+        "generic_name": "oxaliplatin"
+      },
+      {
+        "generic_name": "medroxyprogesterone"
+      },
+      {
+        "generic_name": "captopril"
+      },
+      {
+        "generic_name": "cisplatin"
+      },
+      {
+        "generic_name": "memantine"
+      },
+      {
+        "generic_name": "paclitaxel"
+      },
+      {
+        "generic_name": "aspirin"
+      },
+      {
+        "generic_name": "losartan"
+      },
+      {
+        "generic_name": "jolivette 28 day"
+      },
+      {
+        "generic_name": "nicotine"
+      },
+      {
+        "generic_name": "atorvastatin"
+      },
+      {
+        "generic_name": "donepezil"
+      },
+      {
+        "generic_name": "camila 28 day"
+      },
+      {
+        "generic_name": "nda020503"
+      },
+      {
+        "generic_name": "fluticasone"
+      },
+      {
+        "generic_name": "natazia 28 day"
+      },
+      {
+        "generic_name": "levora 0.15/30 28 day"
+      },
+      {
+        "generic_name": "amoxicillin"
+      },
+      {
+        "generic_name": "etonogestrel"
+      },
+      {
+        "generic_name": "hydrocortisone"
+      },
+      {
+        "generic_name": "trinessa 28 day"
+      },
+      {
+        "generic_name": "yaz 28 day"
+      },
+      {
+        "generic_name": "seasonique 91 day"
+      },
+      {
+        "generic_name": "errin 28 day"
+      },
+      {
+        "generic_name": "mirena"
+      },
+      {
+        "generic_name": "nda020800"
+      },
+      {
+        "generic_name": "nitrofurantoin"
+      },
+      {
+        "generic_name": "phenazopyridine"
+      },
+      {
+        "generic_name": "diphenhydramine"
+      },
+      {
+        "generic_name": "nuvaring 0.12/0.015 mg per 24hr 21 day"
+      },
+      {
+        "generic_name": "epinephrine"
+      },
+      {
+        "generic_name": "atropine"
+      },
+      {
+        "generic_name": "donepezil / memantine"
+      },
+      {
+        "generic_name": "amiodarone"
+      },
+      {
+        "generic_name": "oxycodone"
+      },
+      {
+        "generic_name": "sertraline"
+      },
+      {
+        "generic_name": "levothyroxine"
+      },
+      {
+        "generic_name": "sacubitril / valsartan"
+      },
+      {
+        "generic_name": "tacrine"
+      },
+      {
+        "generic_name": "chlorpheniramine"
+      },
+      {
+        "generic_name": "ethinyl estradiol / norelgestromin"
+      },
+      {
+        "generic_name": "diazepam"
+      },
+      {
+        "generic_name": "mestranol / norethynodrel"
+      },
+      {
+        "generic_name": "carbamazepine"
+      },
+      {
+        "generic_name": "allopurinol"
+      },
+      {
+        "generic_name": "clonazepam"
+      },
+      {
+        "generic_name": "cefuroxime"
+      },
+      {
+        "generic_name": "acetaminophen/hydrocodone"
+      },
+      {
+        "generic_name": "loratadine"
+      },
+      {
+        "generic_name": "kyleena"
+      },
+      {
+        "generic_name": "fexofenadine"
+      },
+      {
+        "generic_name": "tamoxifen"
+      },
+      {
+        "generic_name": "liletta"
+      },
+      {
+        "generic_name": "epoetin alfa"
+      },
+      {
+        "generic_name": "astemizole"
+      },
+      {
+        "generic_name": "norinyl 1+50 28 day"
+      },
+      {
+        "generic_name": "etoposide"
+      },
+      {
+        "generic_name": "fluoxetine"
+      },
+      {
+        "generic_name": "ortho tri-cyclen 28 day"
+      },
+      {
+        "generic_name": "pregabalin"
+      },
+      {
+        "generic_name": "prednisone"
+      },
+      {
+        "generic_name": "duloxetine"
+      },
+      {
+        "generic_name": "milnacipran"
+      },
+      {
+        "generic_name": "colchicine"
+      },
+      {
+        "generic_name": "nitrofurantoin macrocrystals"
+      },
+      {
+        "generic_name": "verzenio"
+      },
+      {
+        "generic_name": "heparin"
+      },
+      {
+        "generic_name": "morphine"
+      },
+      {
+        "generic_name": "ondansetron"
+      },
+      {
+        "generic_name": "sodium"
+      },
+      {
+        "generic_name": "piperacillin / tazobactam"
+      },
+      {
+        "generic_name": "rocuronium"
+      },
+      {
+        "generic_name": "propofol"
+      }
+    ],
+    "labs": [
+      {
+        "code": "72514-3",
+        "description": "Pain severity - 0-10 verbal numeric rating [Score] - Reported",
+        "unit": "{score}"
+      },
+      {
+        "code": "8462-4",
+        "description": "Diastolic Blood Pressure",
+        "unit": "mm[Hg]"
+      },
+      {
+        "code": "8480-6",
+        "description": "Systolic Blood Pressure",
+        "unit": "mm[Hg]"
+      },
+      {
+        "code": "32623-1",
+        "description": "Platelet mean volume [Entitic volume] in Blood by Automated count",
+        "unit": "fL"
+      },
+      {
+        "code": "6690-2",
+        "description": "Leukocytes [#/volume] in Blood by Automated count",
+        "unit": "10*3/uL"
+      },
+      {
+        "code": "777-3",
+        "description": "Platelets [#/volume] in Blood by Automated count",
+        "unit": "10*3/uL"
+      },
+      {
+        "code": "786-4",
+        "description": "MCHC [Mass/volume] by Automated count",
+        "unit": "g/dL"
+      },
+      {
+        "code": "785-6",
+        "description": "MCH [Entitic mass] by Automated count",
+        "unit": "pg"
+      },
+      {
+        "code": "789-8",
+        "description": "Erythrocytes [#/volume] in Blood by Automated count",
+        "unit": "10*6/uL"
+      },
+      {
+        "code": "8302-2",
+        "description": "Body Height",
+        "unit": "cm"
+      },
+      {
+        "code": "787-2",
+        "description": "MCV [Entitic volume] by Automated count",
+        "unit": "fL"
+      },
+      {
+        "code": "32207-3",
+        "description": "Platelet distribution width [Entitic volume] in Blood by Automated count",
+        "unit": "fL"
+      },
+      {
+        "code": "29463-7",
+        "description": "Body Weight",
+        "unit": "kg"
+      },
+      {
+        "code": "718-7",
+        "description": "Hemoglobin [Mass/volume] in Blood",
+        "unit": "g/dL"
+      },
+      {
+        "code": "8867-4",
+        "description": "Heart rate",
+        "unit": "/min"
+      },
+      {
+        "code": "9279-1",
+        "description": "Respiratory rate",
+        "unit": "/min"
+      },
+      {
+        "code": "21000-5",
+        "description": "Erythrocyte distribution width [Entitic volume] by Automated count",
+        "unit": "fL"
+      },
+      {
+        "code": "4544-3",
+        "description": "Hematocrit [Volume Fraction] of Blood by Automated count",
+        "unit": "%"
+      },
+      {
+        "code": "39156-5",
+        "description": "Body Mass Index",
+        "unit": "kg/m2"
+      },
+      {
+        "code": "2093-3",
+        "description": "Total Cholesterol",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "2085-9",
+        "description": "High Density Lipoprotein Cholesterol",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "2571-8",
+        "description": "Triglycerides",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "18262-6",
+        "description": "Low Density Lipoprotein Cholesterol",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "DALY",
+        "description": "DALY",
+        "unit": "a"
+      },
+      {
+        "code": "QALY",
+        "description": "QALY",
+        "unit": "a"
+      },
+      {
+        "code": "QOLS",
+        "description": "QOLS",
+        "unit": "{score}"
+      },
+      {
+        "code": "6299-2",
+        "description": "Urea Nitrogen",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "20565-8",
+        "description": "Carbon Dioxide",
+        "unit": "mmol/L"
+      },
+      {
+        "code": "38483-4",
+        "description": "Creatinine",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "2947-0",
+        "description": "Sodium",
+        "unit": "mmol/L"
+      },
+      {
+        "code": "2339-0",
+        "description": "Glucose",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "6298-4",
+        "description": "Potassium",
+        "unit": "mmol/L"
+      },
+      {
+        "code": "49765-1",
+        "description": "Calcium",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "2069-3",
+        "description": "Chloride",
+        "unit": "mmol/L"
+      },
+      {
+        "code": "8310-5",
+        "description": "Body temperature",
+        "unit": "Cel"
+      },
+      {
+        "code": "4548-4",
+        "description": "Hemoglobin A1c/Hemoglobin.total in Blood",
+        "unit": "%"
+      },
+      {
+        "code": "33914-3",
+        "description": "Glomerular filtration rate/1.73 sq M.predicted",
+        "unit": "mL/min/1.73m2"
+      },
+      {
+        "code": "6768-6",
+        "description": "Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma",
+        "unit": "U/L"
+      },
+      {
+        "code": "1920-8",
+        "description": "Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+        "unit": "U/L"
+      },
+      {
+        "code": "1751-7",
+        "description": "Albumin [Mass/volume] in Serum or Plasma",
+        "unit": "g/dL"
+      },
+      {
+        "code": "2885-2",
+        "description": "Protein [Mass/volume] in Serum or Plasma",
+        "unit": "g/dL"
+      },
+      {
+        "code": "1742-6",
+        "description": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+        "unit": "U/L"
+      },
+      {
+        "code": "1975-2",
+        "description": "Bilirubin.total [Mass/volume] in Serum or Plasma",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "10834-0",
+        "description": "Globulin [Mass/volume] in Serum by calculation",
+        "unit": "g/L"
+      },
+      {
+        "code": "38265-5",
+        "description": "DXA [T-score] Bone density",
+        "unit": "{T-score}"
+      },
+      {
+        "code": "72106-8",
+        "description": "Total score [MMSE]",
+        "unit": "{score}"
+      },
+      {
+        "code": "14959-1",
+        "description": "Microalbumin Creatinine Ratio",
+        "unit": "mg/g"
+      },
+      {
+        "code": "33756-8",
+        "description": "Polyp size greatest dimension by CAP cancer protocols",
+        "unit": "mm"
+      },
+      {
+        "code": "57905-2",
+        "description": "Hemoglobin.gastrointestinal [Presence] in Stool by Immunologic method",
+        "unit": "ng/mL"
+      },
+      {
+        "code": "2823-3",
+        "description": "Potassium [Moles/volume] in Serum or Plasma",
+        "unit": "mmol/L"
+      },
+      {
+        "code": "2160-0",
+        "description": "Creatinine [Mass/volume] in Serum or Plasma",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "2028-9",
+        "description": "Carbon dioxide  total [Moles/volume] in Serum or Plasma",
+        "unit": "mmol/L"
+      },
+      {
+        "code": "2075-0",
+        "description": "Chloride [Moles/volume] in Serum or Plasma",
+        "unit": "mmol/L"
+      },
+      {
+        "code": "17861-6",
+        "description": "Calcium [Mass/volume] in Serum or Plasma",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "2951-2",
+        "description": "Sodium [Moles/volume] in Serum or Plasma",
+        "unit": "mmol/L"
+      },
+      {
+        "code": "3094-0",
+        "description": "Urea nitrogen [Mass/volume] in Serum or Plasma",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "2345-7",
+        "description": "Glucose [Mass/volume] in Serum or Plasma",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "2498-4",
+        "description": "Iron [Mass/volume] in Serum or Plasma",
+        "unit": "ug/dL"
+      },
+      {
+        "code": "2502-3",
+        "description": "Iron saturation [Mass Fraction] in Serum or Plasma",
+        "unit": "%"
+      },
+      {
+        "code": "2500-7",
+        "description": "Iron binding capacity [Mass/volume] in Serum or Plasma",
+        "unit": "ug/dL"
+      },
+      {
+        "code": "89579-7",
+        "description": "Troponin I.cardiac [Mass/volume] in Serum or Plasma by High sensitivity method",
+        "unit": "pg/mL"
+      },
+      {
+        "code": "19123-9",
+        "description": "Magnesium [Mass/volume] in Serum or Plasma",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "2276-4",
+        "description": "Ferritin [Mass/volume] in Serum or Plasma",
+        "unit": "ug/L"
+      },
+      {
+        "code": "33762-6",
+        "description": "NT-proBNP",
+        "unit": "pg/mL"
+      },
+      {
+        "code": "788-0",
+        "description": "Erythrocyte distribution width [Ratio] by Automated count",
+        "unit": "%"
+      },
+      {
+        "code": "10230-1",
+        "description": "Left ventricular Ejection fraction",
+        "unit": "%"
+      },
+      {
+        "code": "59576-9",
+        "description": "Body mass index (BMI) [Percentile] Per age and gender",
+        "unit": "%"
+      },
+      {
+        "code": "2708-6",
+        "description": "Oxygen saturation in Arterial blood",
+        "unit": "%"
+      },
+      {
+        "code": "2857-1",
+        "description": "Prostate specific Ag [Mass/volume] in Serum or Plasma",
+        "unit": "ng/mL"
+      },
+      {
+        "code": "20570-8",
+        "description": "Hematocrit [Volume Fraction] of Blood",
+        "unit": "%"
+      },
+      {
+        "code": "5803-2",
+        "description": "pH of Urine by Test strip",
+        "unit": "pH"
+      },
+      {
+        "code": "20505-4",
+        "description": "Bilirubin.total [Mass/volume] in Urine by Test strip",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "5797-6",
+        "description": "Ketones [Mass/volume] in Urine by Test strip",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "5792-7",
+        "description": "Glucose [Mass/volume] in Urine by Test strip",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "5804-0",
+        "description": "Protein [Mass/volume] in Urine by Test strip",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "5811-5",
+        "description": "Specific gravity of Urine by Test strip",
+        "unit": "{nominal}"
+      },
+      {
+        "code": "19926-5",
+        "description": "FEV1/FVC",
+        "unit": "%"
+      },
+      {
+        "code": "6158-0",
+        "description": "Latex IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6075-6",
+        "description": "Cladosporium herbarum IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6844-5",
+        "description": "Honey bee IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6273-7",
+        "description": "Walnut IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6095-4",
+        "description": "American house dust mite IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6085-5",
+        "description": "Common Ragweed IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6276-0",
+        "description": "Wheat IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6246-3",
+        "description": "Shrimp IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6082-2",
+        "description": "Codfish IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "7258-7",
+        "description": "Cow milk IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6833-8",
+        "description": "Cat dander IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6189-5",
+        "description": "White oak IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6248-9",
+        "description": "Soybean IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6206-7",
+        "description": "Peanut IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "6106-9",
+        "description": "Egg white IgE Ab in Serum",
+        "unit": "kU/L"
+      },
+      {
+        "code": "46240-8",
+        "description": "History of Hospitalizations+Outpatient visits",
+        "unit": "{count}"
+      },
+      {
+        "code": "9843-4",
+        "description": "Head Occipital-frontal circumference",
+        "unit": "cm"
+      },
+      {
+        "code": "77606-2",
+        "description": "Weight-for-length Per age and sex",
+        "unit": "%"
+      },
+      {
+        "code": "33728-7",
+        "description": "Size.maximum dimension in Tumor",
+        "unit": "cm"
+      },
+      {
+        "code": "74006-8",
+        "description": "Weight difference [Mass difference] --pre dialysis - post dialysis",
+        "unit": "kg"
+      },
+      {
+        "code": "85352-3",
+        "description": "Lymph nodes with isolated tumor cells [#] in Cancer specimen by Light microscopy",
+        "unit": "{#}"
+      },
+      {
+        "code": "85343-2",
+        "description": "Lymph nodes with macrometastases [#] in Cancer specimen by Light microscopy",
+        "unit": "{#}"
+      },
+      {
+        "code": "85344-0",
+        "description": "Lymph nodes with micrometastases [#] in Cancer specimen by Light microscopy",
+        "unit": "{#}"
+      },
+      {
+        "code": "42719-5",
+        "description": "Total Bilirubin (Elevated)",
+        "unit": "mg/dL"
+      },
+      {
+        "code": "30385-9",
+        "description": "RBC Distribution Width",
+        "unit": "%"
+      },
+      {
+        "code": "26515-7",
+        "description": "Platelet Count",
+        "unit": "K/uL"
+      },
+      {
+        "code": "26464-8",
+        "description": "White Blood Cell (Elevated)",
+        "unit": "K/uL"
+      },
+      {
+        "code": "33037-3",
+        "description": "Anion Gap",
+        "unit": "mmol/L"
+      },
+      {
+        "code": "30428-7",
+        "description": "MCV",
+        "unit": "fL"
+      },
+      {
+        "code": "26453-1",
+        "description": "Red Blood Cell",
+        "unit": "10*6/uL"
+      }
+    ],
+    "genders": [
+      "F",
+      "M"
+    ],
+    "races": [
+      "white",
+      "black",
+      "asian"
+    ]
+  },
+  "break_pipeline": {
+    "all_passed": true,
+    "baseline_valid_cohort_preserved": true,
+    "phi_leak_scan_passed": true,
+    "tests": [
+      {
+        "id": "bad_input_1_wrong_unit",
+        "title": "Wrong Lab Unit & Unit Conversion",
+        "attack_description": "Injected an HbA1c (LOINC 4548-4) row with impossible unit 'kg', plus a Globulin (10834-0) row in 'g/dL' (value 3.2).",
+        "expected_behavior": "Reject and log HbA1c 'kg' row as INVALID_LAB_UNIT; mathematically convert Globulin 3.2 g/dL -> 32.0 g/L.",
+        "observed_outcome": "Rejected 1 impossible-unit row(s); converted Globulin to 32.0 g/L.",
+        "evidence": [
+          {
+            "stage": "normalization",
+            "source_table": "observations",
+            "source_row_num": 16,
+            "reason_code": "INVALID_LAB_UNIT",
+            "reason_detail": "Unexpected unit \"kg\" for LOINC 4548-4 (expected canonical: %)"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "id": "bad_input_2_impossible_dates",
+        "title": "Impossible & Inverted Dates",
+        "attack_description": "Injected 3 broken dates: patient born in 2099-05-01, medication STOP before START, and an observation recorded in 1950 before the patient's 1975 birth date.",
+        "expected_behavior": "Reject and log all 3 rows as IMPOSSIBLE_DATE / EVENT_BEFORE_BIRTH with zero silent drops.",
+        "observed_outcome": "Rejected 2 IMPOSSIBLE_DATE row(s) and 1 EVENT_BEFORE_BIRTH row(s).",
+        "evidence": [
+          {
+            "stage": "ingestion",
+            "source_table": "medications",
+            "source_row_num": 16,
+            "reason_code": "IMPOSSIBLE_DATE",
+            "reason_detail": "Medication STOP precedes START"
+          },
+          {
+            "stage": "ingestion",
+            "source_table": "patients",
+            "source_row_num": 16,
+            "reason_code": "IMPOSSIBLE_DATE",
+            "reason_detail": "Unparseable or out-of-range BIRTHDATE: 2099-05-01"
+          },
+          {
+            "stage": "normalization",
+            "source_table": "observations",
+            "source_row_num": 18,
+            "reason_code": "EVENT_BEFORE_BIRTH",
+            "reason_detail": "Observation DATE precedes patient BIRTHDATE"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "id": "bad_input_3_orphan_patient",
+        "title": "Unknown / Orphan Patient Records",
+        "attack_description": "Injected condition, medication, and observation rows pointing to a non-existent PATIENT UUID not present in patients.csv.",
+        "expected_behavior": "Reject all 3 orphan records during referential integrity check and log as ORPHAN_PATIENT.",
+        "observed_outcome": "Rejected 3 orphan record(s) across 3 tables.",
+        "evidence": [
+          {
+            "stage": "normalization",
+            "source_table": "conditions",
+            "source_row_num": 16,
+            "reason_code": "ORPHAN_PATIENT",
+            "reason_detail": "Condition PATIENT not found in patients.csv"
+          },
+          {
+            "stage": "normalization",
+            "source_table": "medications",
+            "source_row_num": 17,
+            "reason_code": "ORPHAN_PATIENT",
+            "reason_detail": "Medication PATIENT not found in patients.csv"
+          },
+          {
+            "stage": "normalization",
+            "source_table": "observations",
+            "source_row_num": 19,
+            "reason_code": "ORPHAN_PATIENT",
+            "reason_detail": "Observation PATIENT not found in patients.csv"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "id": "bad_input_4_single_patient_query",
+        "title": "Single-Patient Re-identification Query",
+        "attack_description": "Sent a targeted Query API request for a rare diagnosis (SNOMED 427089005) matching exactly 1 patient.",
+        "expected_behavior": "Refuse disclosure via k=10 privacy gate (suppressed=true, patient_count=null, zero PII).",
+        "observed_outcome": "API returned suppressed=True, patient_count=None, display='< 10 (Suppressed)'.",
+        "evidence": [
+          {
+            "suppressed": true,
+            "patient_count": null,
+            "display": "< 10 (Suppressed)",
+            "min_threshold": 10,
+            "reason": "Refused: matching cohort has fewer than 10 patients. Exact counts under 10 are suppressed to prevent patient re-identification."
+          }
+        ],
+        "passed": true
+      }
+    ]
+  },
+  "preset_queries": {
+    "benchmark": {
+      "query_id": "QRY_65d4aa35",
+      "filters": {
+        "diagnosis_code": "44054006",
+        "generic_drug": "metformin",
+        "min_age_at_drug": 18,
+        "lab_code": "4548-4",
+        "lab_operator": ">",
+        "lab_threshold": 5.7,
+        "lab_after_drug": true
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 66,
+        "display": "66",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+    },
+    "hypertension": {
+      "query_id": "QRY_3f69583c",
+      "filters": {
+        "diagnosis_code": "59621000",
+        "generic_drug": "lisinopril",
+        "lab_code": "8480-6",
+        "lab_operator": ">",
+        "lab_threshold": 140.0
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 232,
+        "display": "232",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+    },
+    "prediabetes": {
+      "query_id": "QRY_b5350e10",
+      "filters": {
+        "diagnosis_code": "15777000",
+        "lab_code": "4548-4",
+        "lab_operator": ">=",
+        "lab_threshold": 6.0
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 1332,
+        "display": "1,332",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": "Notice: High-dimensional filter stack (4+ predicates) logged for differencing-attack audit."
+    },
+    "afib_warfarin": {
+      "query_id": "QRY_38fdaf52",
+      "filters": {
+        "diagnosis_code": "49436004",
+        "generic_drug": "warfarin"
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 454,
+        "display": "454",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": null
+    },
+    "privacy_attack": {
+      "query_id": "QRY_24f79265",
+      "filters": {
+        "diagnosis_code": "427089005"
+      },
+      "result": {
+        "suppressed": true,
+        "patient_count": null,
+        "display": "< 10 (Suppressed)",
+        "min_threshold": 10,
+        "reason": "Refused: matching cohort has fewer than 10 patients. Exact counts under 10 are suppressed to prevent patient re-identification."
+      },
+      "privacy_warning": null
+    },
+    "kw_asthma": {
+      "query_id": "QRY_2772b628",
+      "filters": {
+        "diagnosis_contains": "asthma"
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 19,
+        "display": "19",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": null
+    },
+    "kw_diabetes": {
+      "query_id": "QRY_45bf4f37",
+      "filters": {
+        "diagnosis_contains": "diabetes"
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 1667,
+        "display": "1,667",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": null
+    },
+    "kw_anemia": {
+      "query_id": "QRY_0ffbd9c7",
+      "filters": {
+        "diagnosis_contains": "anemia"
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 1493,
+        "display": "1,493",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": null
+    },
+    "kw_stroke": {
+      "query_id": "QRY_39c2043d",
+      "filters": {
+        "diagnosis_contains": "stroke"
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 761,
+        "display": "761",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": null
+    },
+    "kw_hypertension": {
+      "query_id": "QRY_36664cea",
+      "filters": {
+        "diagnosis_contains": "hypertension"
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 1126,
+        "display": "1,126",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": null
+    },
+    "drug_metformin": {
+      "query_id": "QRY_dfbb102c",
+      "filters": {
+        "generic_drug": "metformin"
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 215,
+        "display": "215",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": null
+    },
+    "drug_lisinopril": {
+      "query_id": "QRY_e578393a",
+      "filters": {
+        "generic_drug": "lisinopril"
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 830,
+        "display": "830",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": null
+    },
+    "drug_warfarin": {
+      "query_id": "QRY_703d9e74",
+      "filters": {
+        "generic_drug": "warfarin"
+      },
+      "result": {
+        "suppressed": false,
+        "patient_count": 454,
+        "display": "454",
+        "min_threshold": 10,
+        "reason": null
+      },
+      "privacy_warning": null
+    }
+  }
+}

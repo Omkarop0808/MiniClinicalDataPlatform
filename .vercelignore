@@ -1,0 +1,16 @@
+# Never upload raw dataset, DuckDB store, reference repos, or secrets to Vercel
+dataset/
+data/
+reference/
+ps/
+*.duckdb
+*.duckdb.wal
+*.csv
+*.zip
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+tests/
