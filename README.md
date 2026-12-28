@@ -7,7 +7,7 @@
 A privacy-first, single-command **DuckDB + FastAPI + React** clinical data engineering platform that ingests, normalizes, pseudonymizes, and date-shifts **1.89M patient records** behind an aggregate-only `k = 10` query API — with **zero external API keys**, **zero PHI leaks**, and **4/4 automated adversarial defenses**.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-0D6E6E?style=for-the-badge&logo=vercel&logoColor=white)](https://mini-clinical-data-platform-one.vercel.app)
-[![Demo Video](https://img.shields.io/badge/Watch_Demo_Video-3m_56s_HD-11211F?style=for-the-badge&logo=youtube&logoColor=white)](https://github.com/Omkarop0808/MiniClinicalDataPlatform/raw/main/docs/assets/demo.mp4)
+[![Demo Video](https://img.shields.io/badge/Watch_Demo_Video-Google_Drive_HD-11211F?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1lnLl8pvc_9FgTIr3JYB3jna6VIHKM3ei/view?usp=sharing)
 [![Tests](https://img.shields.io/badge/Pytest-4%2F4_Passing-0F766E?style=for-the-badge&logo=pytest&logoColor=white)](tests/test_pipeline.py)
 [![Zero PII](https://img.shields.io/badge/PHI_Leak_Scanner-0_Leaks_Verified-0D6E6E?style=for-the-badge)](#privacy-governance--differencing-attack-defense)
 
@@ -35,14 +35,14 @@ A privacy-first, single-command **DuckDB + FastAPI + React** clinical data engin
 ## Live Demo & Full Video Walkthrough
 
 - **Live Deployed Clinical Workbench (Vercel):** [https://mini-clinical-data-platform-one.vercel.app](https://mini-clinical-data-platform-one.vercel.app)
-- **Full 3m 56s HD Demo Video:** [Watch / Download Demo Video (`docs/assets/demo.mp4`)](https://github.com/Omkarop0808/MiniClinicalDataPlatform/raw/main/docs/assets/demo.mp4)
+- **Full 3m 56s Captioned HD Demo Video (Google Drive):** [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1lnLl8pvc_9FgTIr3JYB3jna6VIHKM3ei/view?usp=sharing)
 
 <p align="center">
-  <a href="https://github.com/Omkarop0808/MiniClinicalDataPlatform/raw/main/docs/assets/demo.mp4">
-    <img src="docs/assets/workbench_research.png" alt="Mini Clinical Data Platform — Research Question Workbench (Click to Watch Demo Video)" width="96%" />
+  <a href="https://drive.google.com/file/d/1lnLl8pvc_9FgTIr3JYB3jna6VIHKM3ei/view?usp=sharing">
+    <img src="docs/assets/workbench_research.png" alt="Mini Clinical Data Platform — Research Question Workbench (Click to Watch Demo Video on Google Drive)" width="96%" />
   </a>
   <br />
-  <em>Click the preview above to watch the full 3m 56s end-to-end walkthrough (Problem Forensics → Live Interactive Prototype → System Architecture).</em>
+  <em>Click the preview above to watch the full 3m 56s captioned walkthrough on Google Drive (Problem Forensics → Live Interactive Prototype → System Architecture).</em>
 </p>
 
 ---
