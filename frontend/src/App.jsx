@@ -65,7 +65,7 @@ const TABS = [
   {
     id: 'research',
     label: 'Research Question',
-    subtitle: 'Benchmark cohort answer, date-shift invariance proof, and interactive privacy lattice',
+    subtitle: 'Benchmark cohort answer, date-shift invariance proof, and interactive k = 10 privacy shield',
     icon: Activity,
   },
   {
@@ -171,6 +171,9 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [cmdOpen, setCmdOpen] = useState(false)
+
+  // Tab 1: Quick natural-language / keyword clinical question input
+  const [quickQuestion, setQuickQuestion] = useState('')
 
   // Tab 2: Cohort Query Builder state
   const [filters, setFilters] = useState({
@@ -423,6 +426,88 @@ export default function App() {
     setValidationError(null)
     setFilters(preset)
     runCohortQuery(preset)
+  }
+
+  /**
+   * Deterministic clinical question parser (zero LLM/API keys).
+   * Maps free-text researcher questions (e.g. "asthma", "diabetes on metformin with hba1c > 6.5")
+   * into exact structured Safe Cohort Query filters against DuckDB.
+   */
+  const runQuickClinicalQuestion = (rawText) => {
+    const text = (rawText || '').trim()
+    if (!text) return
+    const lower = text.toLowerCase()
+    const next = { ...EMPTY_FILTERS }
+
+    // 1. Check for known generic drugs from the live safe catalog
+    const safeDrugs = (catalog?.drugs || []).map((d) => d.generic_name.toLowerCase())
+    const matchedDrug = safeDrugs.find((drug) =>
+      new RegExp(`\\b${drug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(lower)
+    )
+    if (matchedDrug) next.generic_drug = matchedDrug
+
+    // 2. Check for HbA1c / Systolic BP lab + comparator + threshold
+    const labThresholdMatch = lower.match(
+      /(hba1c|a1c|systolic|bp|blood pressure|egfr|cholesterol|glucose)\s*(>=|<=|>|<|=|above|over|under|below)?\s*(\d+(?:\.\d+)?)/
+    )
+    if (labThresholdMatch) {
+      const labWord = labThresholdMatch[1]
+      const rawOp = labThresholdMatch[2] || '>'
+      const opMap = { above: '>', over: '>', under: '<', below: '<' }
+      next.lab_operator = opMap[rawOp] || rawOp
+      next.lab_threshold = labThresholdMatch[3]
+      if (labWord.includes('a1c')) next.lab_code = '4548-4'
+      else if (labWord.includes('systolic') || labWord.includes('bp') || labWord.includes('blood')) {
+        next.lab_code = '8480-6'
+      } else if (labWord.includes('egfr')) next.lab_code = '33914-3'
+      else if (labWord.includes('cholesterol')) next.lab_code = '2093-3'
+      else if (labWord.includes('glucose')) next.lab_code = '2339-0'
+    }
+
+    // 3. Check for minimum age (e.g. "aged 18+", "age >= 40", "over 50")
+    const ageMatch = lower.match(/(?:aged?|over)\s*(?:>=|>)?\s*(\d{1,3})\+?/)
+    if (ageMatch && next.generic_drug) {
+      const parsedAge = Number(ageMatch[1])
+      if (parsedAge >= 0 && parsedAge <= 120) next.min_age_at_drug = String(parsedAge)
+    }
+
+    // 4. Check for "after" temporal ordering
+    if (next.generic_drug && next.lab_code && /\bafter\b/.test(lower)) {
+      next.lab_after_drug = true
+    }
+
+    // 5. Extract diagnosis keyword or exact SNOMED code
+    const snomedMatch = lower.match(/\b(\d{6,10})\b/)
+    if (snomedMatch) {
+      next.diagnosis_code = snomedMatch[1]
+    } else {
+      const knownConditions = [
+        'type 2 diabetes',
+        'prediabetes',
+        'diabetes',
+        'hypertension',
+        'atrial fibrillation',
+        'asthma',
+        'anemia',
+        'stroke',
+        'sinusitis',
+        'bronchitis',
+        'osteoarthritis',
+        'hyperlipidemia',
+        'obesity',
+      ]
+      const matchedCond = knownConditions.find((c) => lower.includes(c))
+      if (matchedCond) {
+        next.diagnosis_contains =
+          matchedCond === 'type 2 diabetes' ? 'diabetes' : matchedCond
+      } else if (!matchedDrug && !next.lab_code) {
+        // Fallback: treat the user's free text directly as a diagnosis keyword search
+        next.diagnosis_contains = text
+      }
+    }
+
+    setActiveTab('query')
+    applyPreset(next, null)
   }
 
   const updateFilterField = (field, value) => {
@@ -683,6 +768,59 @@ export default function App() {
                                 ±{priv.date_shifting.max_days}-day shift, 0 PHI leaks
                               </p>
                             </div>
+                          </div>
+                        </div>
+
+                        {/* Ask Another Clinical Question (Custom Input + Recommendations) */}
+                        <div className="relative z-10 mt-6 border-t border-line pt-5">
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault()
+                              runQuickClinicalQuestion(quickQuestion)
+                            }}
+                            className="flex flex-col gap-2.5 sm:flex-row"
+                          >
+                            <div className="relative flex-1">
+                              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-mute" />
+                              <input
+                                id="hero-custom-question"
+                                type="text"
+                                value={quickQuestion}
+                                onChange={(e) => setQuickQuestion(e.target.value)}
+                                placeholder="Ask another clinical question (e.g. hypertension with lisinopril and systolic bp > 140, or asthma)"
+                                className="h-9 w-full rounded-lg border border-line-strong bg-card pl-9 pr-3 text-sm text-ink placeholder:text-ink-mute transition-colors duration-150 focus:border-accent"
+                              />
+                            </div>
+                            <ShaderButton
+                              type="submit"
+                              disabled={!quickQuestion.trim()}
+                              className="shrink-0"
+                            >
+                              Ask & Count
+                            </ShaderButton>
+                          </form>
+
+                          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                            <span className="mr-1 text-xs font-medium text-ink-mute">
+                              Recommended:
+                            </span>
+                            {RECOMMENDED_QUESTIONS.filter((q) => q.id !== 'benchmark').map((q) => (
+                              <button
+                                key={q.id}
+                                type="button"
+                                onClick={() => {
+                                  setActiveTab('query')
+                                  applyPreset(q.filters, q.id)
+                                }}
+                                className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
+                                  q.tone === 'rose'
+                                    ? 'border-danger-line bg-danger-soft text-danger-ink hover:border-danger'
+                                    : 'border-line bg-subtle text-ink-2 hover:border-accent hover:text-accent-ink'
+                                }`}
+                              >
+                                {q.label}
+                              </button>
+                            ))}
                           </div>
                         </div>
                       </div>
