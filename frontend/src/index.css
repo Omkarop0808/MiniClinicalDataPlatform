@@ -14,6 +14,7 @@
     /* Custom-mixed OKLCH warm alabaster & deep petrol clinical palette */
     --c-canvas: oklch(0.982 0.004 95);
     --c-card: oklch(1 0 0);
+    --c-rail: oklch(0.956 0.008 95);
     --c-subtle: oklch(0.966 0.005 95);
     --c-hover: oklch(0.948 0.006 95);
     --c-line: oklch(0.896 0.007 95);

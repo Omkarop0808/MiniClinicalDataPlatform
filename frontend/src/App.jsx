@@ -19,7 +19,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react'
-import CohortLatticeCanvas from './components/CohortLatticeCanvas.jsx'
+import PrivacyGateSimulator from './components/PrivacyGateSimulator.jsx'
 import {
   BentoGrid,
   CardHoverEffect,
@@ -472,9 +472,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col lg:flex-row">
+      <div className="flex min-h-screen w-full flex-col lg:flex-row">
         {/* Sticky Full-Height Left Workspace Rail (Desktop) */}
-        <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-line bg-card px-4 py-5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-y-auto">
+        <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-line bg-rail px-4 py-5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-y-auto">
           <div>
             <div className="flex items-center gap-3 px-2">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-on-accent">
@@ -484,14 +484,14 @@ export default function App() {
                 <h1 className="truncate text-sm font-semibold tracking-tight text-ink">
                   Clinical Data Platform
                 </h1>
-                <p className="truncate text-xs text-ink-mute">HIPAA Safe Harbor, DuckDB</p>
+                <p className="truncate text-xs text-ink-mute">Pseudonymized, DuckDB</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="mt-5 flex h-9 w-full items-center justify-between whitespace-nowrap rounded-lg border border-line bg-subtle px-3 text-xs text-ink-mute transition-colors duration-150 hover:border-line-strong hover:text-ink"
+              className="mt-5 flex h-9 w-full items-center justify-between whitespace-nowrap rounded-lg border border-line bg-card px-3 text-xs text-ink-mute transition-colors duration-150 hover:border-line-strong hover:text-ink"
             >
               <span className="inline-flex items-center gap-2">
                 <Search className="h-3.5 w-3.5 shrink-0" />
@@ -531,7 +531,7 @@ export default function App() {
           </div>
 
           {/* Anchored Privacy Telemetry Ledger */}
-          <div className="mt-6 rounded-xl border border-line bg-subtle p-3.5 text-xs">
+          <div className="mt-6 rounded-xl border border-line bg-card p-3.5 text-xs">
             <div className="mb-2.5 flex items-center justify-between border-b border-line pb-2">
               <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
                 <ShieldCheck className="h-3.5 w-3.5 text-ok" />
@@ -575,7 +575,7 @@ export default function App() {
               </div>
               <div>
                 <h1 className="text-sm font-semibold text-ink">Clinical Data Platform</h1>
-                <p className="text-xs text-ink-mute">HIPAA Safe Harbor, k = 10</p>
+                <p className="text-xs text-ink-mute">Pseudonymized, k = 10</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -640,62 +640,53 @@ export default function App() {
               {/* ================= TAB 1: RESEARCH QUESTION ================= */}
               {activeTab === 'research' && research && (
                 <>
-                  {/* Art-Directed Editorial Hero (Newsreader display + Dieter Rams optical prism + Magic UI BorderBeam & DotPattern) */}
+                  {/* Art-Directed Editorial Hero: Monumental [Question | 66] split + Magic UI BorderBeam & DotPattern */}
                   <div data-stage-reveal>
                     <Panel className="relative overflow-hidden">
-                    <BorderBeam tone="accent" />
-                    <div
-                      className="relative min-h-[300px] bg-cover bg-right bg-no-repeat p-6 sm:p-8 lg:p-10"
-                      style={{
-                        backgroundImage: "url('/clinical-prism.jpg')",
-                      }}
-                    >
-                      <div
-                        aria-hidden="true"
-                        className="hero-prism-scrim pointer-events-none absolute inset-0"
-                      />
-                      <DotPattern width={20} height={20} className="opacity-70" />
-                      <div className="relative z-10 max-w-2xl space-y-5">
-                        <h2 className="min-w-0 break-words font-display text-2xl font-medium leading-[1.22] tracking-[-0.02em] text-ink sm:text-[30px]">
-                          {research.question}
-                        </h2>
+                      <BorderBeam tone="accent" />
+                      <div className="relative bg-card p-6 sm:p-8 lg:p-9">
+                        <DotPattern width={20} height={20} className="opacity-55" />
+                        <div className="relative z-10 grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+                          <div className="min-w-0 space-y-5">
+                            <h2 className="min-w-0 break-words font-display text-2xl font-medium leading-[1.22] tracking-[-0.02em] text-ink sm:text-[32px]">
+                              {research.question}
+                            </h2>
+                            <div className="flex flex-wrap gap-2">
+                              {Object.values(research.criteria).map((criterion) => (
+                                <span
+                                  key={criterion}
+                                  className="rounded-md border border-line bg-subtle px-2.5 py-1 font-mono text-xs text-ink-2"
+                                >
+                                  {criterion}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
 
-                        <div className="flex flex-wrap items-baseline gap-x-8 gap-y-3 border-y border-line py-4">
-                          <div>
-                            <p className="text-xs font-medium text-ink-2">Verified Cohort Count</p>
-                            <p className="mt-0.5 text-4xl font-semibold tracking-[-0.03em] text-accent tabular-nums sm:text-5xl">
+                          <div className="border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                            <p className="text-xs font-medium text-ink-mute">
+                              Verified Cohort Count
+                            </p>
+                            <p className="mt-1 font-sans text-7xl font-semibold leading-[0.95] tracking-[-0.04em] text-accent tabular-nums sm:text-8xl">
                               <NumberTicker value={research.answer.patient_count} />
-                              <span className="ml-2 text-base font-normal text-ink-2">
-                                distinct patients
-                              </span>
                             </p>
+                            <p className="mt-1.5 text-sm font-medium text-ink-2">
+                              distinct patients
+                            </p>
+                            <div className="mt-4 border-t border-line pt-3">
+                              <p className="font-mono text-xs font-semibold text-ink tabular-nums">
+                                <DecryptedText
+                                  text={`${priv.date_shifting.unshifted_research_count} unshifted = ${priv.date_shifting.shifted_research_count} shifted`}
+                                />
+                              </p>
+                              <p className="mt-0.5 text-xs text-ink-mute">
+                                ±{priv.date_shifting.max_days}-day shift, 0 PHI leaks
+                              </p>
+                            </div>
                           </div>
-                          <div className="border-l border-line pl-6">
-                            <p className="text-xs font-medium text-ink-2">Date-Shift Proof</p>
-                            <p className="mt-1 font-mono text-sm font-semibold text-ink tabular-nums">
-                              <DecryptedText
-                                text={`${priv.date_shifting.unshifted_research_count} unshifted = ${priv.date_shifting.shifted_research_count} shifted`}
-                              />
-                            </p>
-                            <p className="mt-0.5 text-xs text-ink-2">
-                              ±{priv.date_shifting.max_days}-day shift, 0 PHI leaks
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-2">
-                          {Object.values(research.criteria).map((criterion) => (
-                            <span
-                              key={criterion}
-                              className="rounded-md border border-line bg-card px-2.5 py-1 text-xs text-ink-2"
-                            >
-                              {criterion}
-                            </span>
-                          ))}
                         </div>
                       </div>
-                    </div>
-                  </Panel>
+                    </Panel>
                   </div>
 
                   {/* Magic UI Curved 4-Stage Pipeline Beam */}
@@ -729,6 +720,11 @@ export default function App() {
                           <div className="space-y-4">
                             {research.cohort_funnel.map((row, idx) => {
                               const countVal = row.patient_count ?? 0
+                              const prevCount =
+                                idx > 0
+                                  ? research.cohort_funnel[idx - 1].patient_count ?? countVal
+                                  : null
+                              const delta = prevCount !== null ? countVal - prevCount : null
                               const pct = Math.max(3, Math.round((countVal / totalPatients) * 100))
                               const isFinal = idx === research.cohort_funnel.length - 1
                               return (
@@ -741,7 +737,7 @@ export default function App() {
                                         : 'border-line-strong bg-card'
                                     }`}
                                   />
-                                  <div className="flex items-center justify-between gap-4 text-xs">
+                                  <div className="flex items-center justify-between gap-3 text-xs">
                                     <span
                                       className={
                                         isFinal
@@ -751,13 +747,22 @@ export default function App() {
                                     >
                                       {idx + 1}. {row.step}
                                     </span>
-                                    <span
-                                      className={`font-mono font-semibold tabular-nums ${
-                                        isFinal ? 'text-accent' : 'text-ink'
-                                      }`}
-                                    >
-                                      {row.display}
-                                    </span>
+                                    <div className="flex shrink-0 items-center gap-3 font-mono tabular-nums">
+                                      {delta !== null && (
+                                        <span className="text-xs text-ink-mute">
+                                          {delta === 0
+                                            ? '0 drop'
+                                            : delta.toLocaleString()}
+                                        </span>
+                                      )}
+                                      <span
+                                        className={`w-14 text-right font-semibold ${
+                                          isFinal ? 'text-accent' : 'text-ink'
+                                        }`}
+                                      >
+                                        {row.display}
+                                      </span>
+                                    </div>
                                   </div>
                                   <div className="h-2 w-full overflow-hidden rounded-full bg-hover">
                                     <div
@@ -776,17 +781,23 @@ export default function App() {
                       </div>
                     </Panel>
 
-                    <TactileHoloCard className="flex flex-col justify-between p-4 lg:col-span-5">
-                      <div className="flex items-center justify-between px-1">
-                        <h3 className="text-xs font-semibold text-ink">
-                          Interactive Privacy Lattice
-                        </h3>
-                        <Badge tone="teal">ThreeUI GLSL</Badge>
+                    <TactileHoloCard className="flex flex-col justify-between p-5 lg:col-span-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-semibold text-ink">
+                            Privacy Shield Simulator
+                          </h3>
+                          <p className="text-xs text-ink-mute">
+                            Drag cohort size below 10 to see k-anonymity suppression in action
+                          </p>
+                        </div>
+                        <Badge tone="teal">k = 10</Badge>
                       </div>
-                      <div className="mt-2 h-60 w-full rounded-lg border border-line bg-subtle">
-                        <CohortLatticeCanvas
-                          totalCount={totalPatients}
-                          matchedCount={matchedBenchmarkCount}
+
+                      <div className="mt-4 flex-1">
+                        <PrivacyGateSimulator
+                          maxCount={matchedBenchmarkCount}
+                          minThreshold={10}
                         />
                       </div>
                     </TactileHoloCard>
@@ -1071,17 +1082,25 @@ export default function App() {
                     <TactileHoloCard
                       className={`p-6 ${
                         !queryResult
-                          ? ''
+                          ? 'border-dashed border-line-strong bg-subtle'
                           : queryResult.result.suppressed
                           ? 'border-danger-line bg-danger-soft'
-                          : 'border-ok-line bg-ok-soft'
+                          : 'border-accent bg-accent text-on-accent'
                       }`}
                     >
                       {queryResult && (
                         <BorderBeam tone={queryResult.result.suppressed ? 'danger' : 'ok'} />
                       )}
                       <div ref={resultCardRef}>
-                        <h3 className="text-xs font-semibold text-ink-mute">Query API Response</h3>
+                        <h3
+                          className={`text-xs font-semibold ${
+                            queryResult && !queryResult.result.suppressed
+                              ? 'text-on-accent/80'
+                              : 'text-ink-mute'
+                          }`}
+                        >
+                          Query API Response
+                        </h3>
 
                         {!queryResult ? (
                           <p className="mt-3 text-sm leading-relaxed text-ink-mute">
@@ -1104,23 +1123,33 @@ export default function App() {
                           </div>
                         ) : (
                           <div className="mt-3 space-y-2">
-                            <Badge tone="emerald">
+                            <span className="inline-flex items-center gap-1.5 rounded-md border border-on-accent/25 bg-card/15 px-2 py-0.5 text-xs font-medium text-on-accent">
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               Safe Aggregate Disclosed
-                            </Badge>
-                            <p className="text-4xl font-semibold tracking-[-0.03em] text-ink tabular-nums">
+                            </span>
+                            <p className="text-5xl font-semibold leading-none tracking-[-0.03em] text-on-accent tabular-nums">
                               <NumberTicker value={queryResult.result.patient_count} />
                             </p>
-                            <p className="text-xs text-ink-2">matching distinct patients</p>
+                            <p className="text-xs text-on-accent/85">matching distinct patients</p>
                           </div>
                         )}
 
                         {queryResult?.filters && Object.keys(queryResult.filters).length > 0 && (
-                          <div className="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3">
+                          <div
+                            className={`mt-4 flex flex-wrap gap-1.5 border-t pt-3 ${
+                              queryResult && !queryResult.result.suppressed
+                                ? 'border-on-accent/20'
+                                : 'border-line'
+                            }`}
+                          >
                             {Object.entries(queryResult.filters).map(([k, v]) => (
                               <span
                                 key={k}
-                                className="rounded border border-line bg-card px-2 py-0.5 font-mono text-xs text-ink-2"
+                                className={`rounded border px-2 py-0.5 font-mono text-xs ${
+                                  queryResult && !queryResult.result.suppressed
+                                    ? 'border-on-accent/25 bg-card/10 text-on-accent'
+                                    : 'border-line bg-card text-ink-2'
+                                }`}
                               >
                                 {k}: {String(v)}
                               </span>
@@ -1176,6 +1205,19 @@ export default function App() {
               {/* ================= TAB 3: PIPELINE & AUDIT ================= */}
               {activeTab === 'audit' && audit && (
                 <div className="space-y-6">
+                  <div className="space-y-1">
+                    <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
+                      {audit.total_rejections_all_stages.toLocaleString()} rows removed, every one logged
+                    </h2>
+                    <p className="font-mono text-xs text-ink-2 tabular-nums">
+                      {totalRawRows.toLocaleString()} raw - {audit.total_rejections_all_stages.toLocaleString()} removed ={' '}
+                      <strong className="font-semibold text-accent">
+                        {audit.total_clean_rows.toLocaleString()} clean private rows
+                      </strong>{' '}
+                      ({retentionPct}% retention)
+                    </p>
+                  </div>
+
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <SpotlightCard className="p-4">
                       <div className="flex items-center justify-between">
@@ -1564,27 +1606,46 @@ export default function App() {
                         </span>
                       </div>
 
-                      <BentoGrid className="md:grid-cols-2">
-                        {breakResult.tests.map((t) => (
-                          <SpotlightCard key={t.id} className="p-5">
-                            <div className="flex items-start justify-between gap-2">
-                              <h3 className="text-sm font-semibold text-ink">{t.title}</h3>
+                      <Panel className="divide-y divide-line overflow-hidden">
+                        {breakResult.tests.map((t, idx) => (
+                          <div key={t.id} className="p-5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <h3 className="text-sm font-semibold text-ink">
+                                {idx + 1}. {t.title}
+                              </h3>
                               <Badge tone={t.passed ? 'emerald' : 'rose'}>
                                 {t.passed ? 'Passed' : 'Failed'}
                               </Badge>
                             </div>
-                            <p className="mt-2.5 text-xs leading-relaxed text-ink-2">
-                              <strong className="text-ink">Attack:</strong> {t.attack_description}
-                            </p>
-                            <p className="mt-1.5 text-xs leading-relaxed text-ink-2">
-                              <strong className="text-ink">Response:</strong> {t.observed_outcome}
-                            </p>
-                            <pre className="mt-3 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-subtle p-3 font-mono text-xs text-ink-2">
-                              {JSON.stringify(t.evidence, null, 2)}
-                            </pre>
-                          </SpotlightCard>
+                            <div className="mt-3 grid gap-4 md:grid-cols-2">
+                              <div>
+                                <p className="text-xs font-medium text-ink-mute">
+                                  Adversarial Input Sent
+                                </p>
+                                <p className="mt-1 text-xs leading-relaxed text-ink-2">
+                                  {t.attack_description}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-xs font-medium text-ink-mute">
+                                  Verified Pipeline Response
+                                </p>
+                                <p className="mt-1 text-xs leading-relaxed text-ink">
+                                  {t.observed_outcome}
+                                </p>
+                              </div>
+                            </div>
+                            <details className="mt-3">
+                              <summary className="cursor-pointer text-xs font-medium text-accent hover:text-accent-hover">
+                                Inspect raw JSON evidence
+                              </summary>
+                              <pre className="mt-2 max-h-56 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-subtle p-3 font-mono text-xs text-ink-2">
+                                {JSON.stringify(t.evidence, null, 2)}
+                              </pre>
+                            </details>
+                          </div>
                         ))}
-                      </BentoGrid>
+                      </Panel>
                     </>
                   )}
                 </div>

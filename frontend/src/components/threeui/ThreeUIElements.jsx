@@ -72,7 +72,9 @@ export function TactileHoloCard({ children, className = '' }) {
           : 'perspective(900px) rotateX(0deg) rotateY(0deg)',
         transition: tilt.hovered ? 'transform 80ms ease-out' : 'transform 260ms ease-out',
       }}
-      className={`relative overflow-hidden rounded-xl border border-line bg-card ${className}`}
+      className={`relative overflow-hidden rounded-xl border border-line ${
+        className.includes('bg-') ? '' : 'bg-card'
+      } ${className}`}
     >
       {tilt.hovered && (
         <div

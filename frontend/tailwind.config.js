@@ -5,6 +5,7 @@ export default {
       colors: {
         canvas: 'var(--c-canvas)',
         card: 'var(--c-card)',
+        rail: 'var(--c-rail)',
         subtle: 'var(--c-subtle)',
         hover: 'var(--c-hover)',
         line: 'var(--c-line)',
